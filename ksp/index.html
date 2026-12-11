@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Farmer Advisory - AgriTech Solutions</title>
+    <link rel="icon" type="image/png" href="https://i.ibb.co/HpqP1y01/Whats-App-Image-2026-11-26-at-11-27-50-AM.png">
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap Grid & Utilities -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Deep Forest & Emerald Stylesheet -->
+    <link href="/ksp/style.css" rel="stylesheet">
+    <!-- Site-wide language picker (rendered by /i18n.js) -->
+    <link href="/language-picker.css" rel="stylesheet">
+
+    <!-- Site-wide language system: MUST load before app.js / disease-analyzer.js -->
+    <script src="/i18n.js"></script>
+    <!-- Lucide Icons CDN (deferred, initialized once on DOMContentLoaded) -->
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <!-- Supabase JS v2 SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <!-- Sticky Glassmorphic Header Navbar (Synced with Main Site) -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-brand">
+                    <img src="https://i.ibb.co/HpqP1y01/Whats-App-Image-2026-11-26-at-11-27-50-AM.png" alt="AgriTech Solutions Logo" class="brand-logo-img">
+                    <h1 class="brand-title">AgriTech Solutions</h1>
+                </div>
+                <nav class="header-nav" id="primary-nav" aria-label="Primary Navigation">
+                    <ul class="nav-list">
+                        <li><a href="/index.html#home" class="nav-link" data-i18n="nav.home">Home</a></li>
+                        <li><a href="/index.html#problems" class="nav-link" data-i18n="nav.problems">Problems</a></li>
+                        <li><a href="/index.html#weather" class="nav-link" data-i18n="nav.weather">Weather</a></li>
+                        <li><a href="/index.html#crops" class="nav-link" data-i18n="nav.cropCalendar">Crop Calendar</a></li>
+                        <li><a href="/index.html#donate" class="nav-link" data-i18n="nav.donate">Donate</a></li>
+                        <li><a href="/ksp/index.html#farmer-advisory" class="nav-link active" id="nav-farmer-advisory" aria-current="page" data-i18n="nav.farmerAdvisory">Farmer Advisory</a></li>
+                        <li>
+                            <a href="/mandi.html" class="nav-link nav-link--live">
+                                <span data-i18n="nav.mandi">Live Mandi Price</span>
+                                <span class="nav-live-dot" aria-hidden="true"></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/index.html#crop-schedule" class="nav-link">
+                                <i data-lucide="calendar-check" class="lucide-icon"></i>
+                                <span data-i18n="nav.cropSchedule">My Crop Schedule</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#disease-analyzer" class="nav-link nav-link--analyzer" id="nav-disease-analyzer">
+                                <i data-lucide="camera" class="lucide-icon"></i>
+                                <span data-i18n="nav.analyzer">Crop Disease &amp; Remedy Analyzer</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <!-- Auth0 user area (far right: circular profile avatar + dropdown) -->
+                    <div class="lang-picker-slot" data-lang-mount></div>
+                    <div id="auth-nav-area" class="auth-nav-area">
+                        <div id="auth-buttons" style="display:none;">
+                            <a href="/index.html" class="btn btn--secondary" id="btn-login" data-i18n="auth.login">Login</a>
+                            <a href="/index.html" class="btn btn--primary" id="btn-signup" data-i18n="auth.signup">Sign Up</a>
+                        </div>
+                        <div id="guest-nav-area" class="guest-nav-area" style="display:none;">
+                            <span class="guest-chip">
+                                <i data-lucide="compass" class="lucide-icon"></i>
+                                <span data-i18n="auth.guest">Guest</span>
+                            </span>
+                            <a href="/index.html" class="btn btn--secondary" id="btn-guest-auth" data-i18n="auth.loginSignup">Login / Sign Up</a>
+                        </div>
+                        <div id="user-profile-nav" class="profile-menu-wrapper" style="display:none;">
+                            <button
+                                type="button"
+                                id="profile-avatar-btn"
+                                class="header-avatar-link profile-avatar-btn"
+                                title="Account Menu"
+                                data-i18n-title="nav.accountMenu"
+                                aria-label="Open account menu"
+                                data-i18n-aria-label="nav.accountMenu"
+                                aria-haspopup="true"
+                                aria-expanded="false"
+                                aria-controls="profile-dropdown-card"
+                            >
+                                <img id="user-avatar" class="user-avatar" src="" alt="Farmer Profile">
+                            </button>
+                            <div id="profile-dropdown-card" class="profile-dropdown-card" role="menu" aria-label="Account actions">
+                                <a href="/index.html#farmer-dashboard" id="profile-menu-dashboard" class="profile-dropdown-item" role="menuitem">
+                                    <i data-lucide="layout-dashboard" class="lucide-icon"></i>
+                                    <span data-i18n="nav.dashboard">Dashboard</span>
+                                </a>
+                                <button type="button" id="profile-menu-logout" class="profile-dropdown-item profile-dropdown-item--danger" role="menuitem">
+                                    <i data-lucide="log-out" class="lucide-icon"></i>
+                                    <span data-i18n="nav.logout">Logout</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Mobile/tablet menu toggle (hidden on desktop >= 901px) -->
+                <button
+                    class="nav-toggle"
+                    id="nav-toggle"
+                    type="button"
+                    aria-label="Open navigation menu"
+                    data-i18n-aria-label="nav.openMenu"
+                    aria-expanded="false"
+                    aria-controls="primary-nav"
+                >
+                    <span class="nav-toggle__bar"></span>
+                    <span class="nav-toggle__bar"></span>
+                    <span class="nav-toggle__bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- KISAN SATHI AI CHATBOT WIDGET -->
+    <div id="kisanSathiContainer" class="kisan-sathi-widget">
+        <button id="kisanSathiToggle" class="kisan-sathi-toggle" type="button" title="Chat with Kisan Sathi AI" data-i18n-title="ks.toggleTitle" aria-label="Chat with Kisan Sathi AI" data-i18n-aria-label="ks.toggleTitle">
+            <i data-lucide="message-square" class="kisan-sathi-icon"></i>
+            <span class="kisan-sathi-badge" id="kisanSathiBadge">1</span>
+        </button>
+
+        <div id="kisanSathiWindow" class="kisan-sathi-window hidden">
+            <div class="kisan-sathi-header">
+                <div class="kisan-sathi-header-icon">
+                    <i data-lucide="wheat" class="lucide-icon"></i>
+                </div>
+                <div class="kisan-sathi-header-content">
+                    <h3 class="kisan-sathi-title" data-i18n="ks.title">Kisan Sathi</h3>
+                    <p class="kisan-sathi-subtitle" data-i18n="ks.subtitle">AI Farming Assistant</p>
+                </div>
+                <button id="kisanSathiClose" class="kisan-sathi-close-btn" type="button" aria-label="Close chat" data-i18n-aria-label="ks.closeChat">
+                    <i data-lucide="x" class="lucide-icon"></i>
+                </button>
+            </div>
+
+            <div class="kisan-sathi-messages" id="kisanSathiMessages">
+                <div class="kisan-sathi-message bot-message" id="kisanSathiWelcomeMsg">
+                    <div class="message-content">
+                        <p>नमस्ते, मैं Kisan Sathi हूँ, आपका AI कृषि सहायक। आप मुझसे फसलों, मौसम, सिंचाई, कीट नियंत्रण, या किसी भी कृषि समस्या के बारे में पूछ सकते हैं।</p>
+                        <p><small style="color: var(--text-secondary);">Hello, I'm Kisan Sathi, your AI farming assistant. Ask me about crops, weather, irrigation, pest control, or any farming concerns.</small></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kisan-sathi-input-area">
+                <div class="kisan-sathi-suggestions" id="kisanSathiSuggestions">
+                    <button type="button" class="suggestion-btn" data-question="What are the best crops to grow in monsoon season?">
+                        <i data-lucide="cloud-rain" class="lucide-icon"></i>
+                        <span data-i18n="ks.sugMonsoon">Monsoon Crops</span>
+                    </button>
+                    <button type="button" class="suggestion-btn" data-question="How to manage pests naturally?">
+                        <i data-lucide="bug" class="lucide-icon"></i>
+                        <span data-i18n="ks.sugPest">Pest Control</span>
+                    </button>
+                    <button type="button" class="suggestion-btn" data-question="Tell me about soil health and fertility">
+                        <i data-lucide="sprout" class="lucide-icon"></i>
+                        <span data-i18n="ks.sugSoil">Soil Health</span>
+                    </button>
+                </div>
+
+                <form id="kisanSathiForm" class="kisan-sathi-form">
+                    <div class="input-wrapper">
+                        <input
+                            type="text"
+                            id="kisanSathiInput"
+                            class="kisan-sathi-input"
+                            placeholder="Ask me anything about farming..."
+                            data-i18n-placeholder="ks.inputPlaceholder"
+                            autocomplete="off"
+                        >
+                        <button type="submit" class="kisan-sathi-send-btn" id="kisanSathiSendBtn" aria-label="Send message" data-i18n-aria-label="ks.sendMessage">
+                            <i data-lucide="send" class="lucide-icon"></i>
+                        </button>
+                    </div>
+                    <p class="kisan-sathi-disclaimer">
+                        <small>
+                            <span data-i18n="ks.disclaimer">Need specialist support? We respond within 24 business hours:</span>
+                            <a href="/index.html#query-section" class="kisan-query-link" data-i18n="ks.submitQueryLink">Submit Your Query</a>
+                        </small>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- END KISAN SATHI AI CHATBOT WIDGET -->
+
+    <!-- Main Content -->
+    <main class="advisory-main">
+        <div class="container">
+            <!-- Page Hero Header + Language Selector.
+                 The pill, title and subtitle exist once per view and are toggled
+                 with [data-view-only] by /ksp/view-switcher.js — it never writes
+                 text, so app.js keeps owning #mainTitle and its translations.
+                 The language selector is shared: exactly ONE .language-btn.active
+                 may exist, because app.js and disease-analyzer.js both read it. -->
+            <div class="advisory-hero">
+                <span class="hero-pill">
+                    <i data-lucide="sprout" class="lucide-icon"></i>
+                    <span id="advisoryHeroPillText" data-view-only="advisory" data-i18n="ksp.advisoryPill">Precision Crop Recommendations</span>
+                    <span data-view-only="analyzer" data-i18n="ksp.analyzerPill" hidden>AI Vision Diagnostics</span>
+                </span>
+                <h2 class="advisory-page-title" id="mainTitle" data-view-only="advisory" data-i18n="ksp.advisoryTitle">Smart Agricultural Advisory System</h2>
+                <h2 class="advisory-page-title" id="analyzerPageTitle" data-view-only="analyzer" data-i18n="ksp.analyzerTitle" hidden>Crop Disease &amp; Remedy Analyzer</h2>
+                <p class="advisory-page-subtitle" id="advisoryPageSubtitle" data-view-only="advisory" data-i18n="ksp.advisorySubtitle">Get seasonal crop planning, expected yields, water requirements, and market insights tailored to your farm profile.</p>
+                <p class="advisory-page-subtitle" id="analyzerPageSubtitle" data-view-only="analyzer" data-i18n="ksp.analyzerSubtitle" hidden>Upload or capture a photo of an affected leaf to get an instant diagnosis with home remedies, recommended medicines, and prevention tips.</p>
+                <!-- Language is chosen from the navbar picker (see /i18n.js).
+                     There must never be a second .language-selector here: it would
+                     duplicate the control the header already owns. -->
+            </div>
+
+            <!-- ═══ VIEW 1: Farmer Advisory — Agricultural Information + report ═══ -->
+            <div class="advisory-view advisory-view--advisory" id="farmer-advisory" data-advisory-view="advisory">
+            <!-- Form Section -->
+            <div id="formSection">
+                <div class="row">
+                    <div class="col-lg-9 mx-auto">
+                        <div class="card advisory-card">
+                            <div class="card-header advisory-card-header">
+                                <div class="advisory-card-header__title">
+                                    <span class="feature-icon-box feature-icon-box--sm">
+                                        <i data-lucide="clipboard-list" class="lucide-icon"></i>
+                                    </span>
+                                    <h3 class="mb-0" id="formTitle" data-i18n="ksp.formTitle">Agricultural Information</h3>
+                                </div>
+                                <span id="profileSyncBadge" class="profile-sync-badge" style="display:none;">
+                                    <i data-lucide="check-circle-2" class="lucide-icon"></i>
+                                    <span data-i18n="ksp.profileSynced">Auto-filled from your profile</span>
+                                </span>
+                            </div>
+                            <div class="card-body">
+                                <form id="agriculturalForm" novalidate>
+                                    <div class="row g-3">
+                                        <!-- Soil Type -->
+                                        <div class="col-md-6">
+                                            <label for="soilType" class="form-label">
+                                                <i data-lucide="layers" class="lucide-icon"></i>
+                                                <span data-i18n="ksp.soilTypeLabel">Soil Type *</span>
+                                            </label>
+                                            <select class="form-select" id="soilType" required>
+                                                <option value="" data-i18n="ksp.soilTypeSelect">Select Soil Type</option>
+                                                <option value="alluvial-sandy" data-i18n="ksp.soil.alluvialSandy">Alluvial Sandy</option>
+                                                <option value="alluvial-clay" data-i18n="ksp.soil.alluvialClay">Alluvial Clay</option>
+                                                <option value="alluvial-loamy" data-i18n="ksp.soil.alluvialLoamy">Alluvial Loamy</option>
+                                                <option value="red-sandy" data-i18n="ksp.soil.redSandy">Red Sandy</option>
+                                                <option value="red-clay" data-i18n="ksp.soil.redClay">Red Clay</option>
+                                                <option value="red-loamy" data-i18n="ksp.soil.redLoamy">Red Loamy</option>
+                                                <option value="black-sandy" data-i18n="ksp.soil.blackSandy">Black Sandy</option>
+                                                <option value="black-clay" data-i18n="ksp.soil.blackClay">Black Clay</option>
+                                                <option value="black-loamy" data-i18n="ksp.soil.blackLoamy">Black Loamy</option>
+                                            </select>
+                                        </div>
+
+                                        <!-- Region -->
+                                        <div class="col-md-6">
+                                            <label for="region" class="form-label">
+                                                <i data-lucide="map-pin" class="lucide-icon"></i>
+                                                <span data-i18n="ksp.regionLabel">Region *</span>
+                                            </label>
+                                            <select class="form-select" id="region" required>
+                                                <option value="" data-i18n="ksp.regionSelect">Select Region</option>
+                                                <option value="north-india" data-i18n="ksp.region.north">North India</option>
+                                                <option value="south-india" data-i18n="ksp.region.south">South India</option>
+                                                <option value="east-india" data-i18n="ksp.region.east">East India</option>
+                                                <option value="west-india" data-i18n="ksp.region.west">West India</option>
+                                            </select>
+                                        </div>
+
+                                        <!-- Previous Crop -->
+                                        <div class="col-md-6">
+                                            <label for="previousCrop" class="form-label">
+                                                <i data-lucide="wheat" class="lucide-icon"></i>
+                                                <span data-i18n="ksp.prevCropLabel">Previous Crop *</span>
+                                            </label>
+                                            <select class="form-select" id="previousCrop" required>
+                                                <option value="" data-i18n="ksp.prevCropSelect">Select Previous Crop</option>
+                                                <option value="rice" data-i18n="crop.rice">Rice</option>
+                                                <option value="wheat" data-i18n="crop.wheat">Wheat</option>
+                                                <option value="maize" data-i18n="crop.maize">Maize</option>
+                                                <option value="cotton" data-i18n="crop.cotton">Cotton</option>
+                                                <option value="groundnut" data-i18n="crop.groundnut">Groundnut</option>
+                                                <option value="mustard" data-i18n="crop.mustard">Mustard</option>
+                                                <option value="sugarcane" data-i18n="crop.sugarcane">Sugarcane</option>
+                                                <option value="none" data-i18n="crop.none">None (First Crop)</option>
+                                                <option value="other" data-i18n="crop.other">Other</option>
+                                            </select>
+                                        </div>
+
+                                        <!-- Farm Size -->
+                                        <div class="col-md-6">
+                                            <label for="farmSize" class="form-label">
+                                                <i data-lucide="maximize-2" class="lucide-icon"></i>
+                                                <span data-i18n="ksp.farmSizeLabel">Farm Size (Hectares) *</span>
+                                            </label>
+                                            <select class="form-select" id="farmSize" required>
+                                                <option value="" data-i18n="ksp.farmSizeSelect">Select Farm Size</option>
+                                                <option value="marginal" data-i18n="ksp.size.marginal">Marginal (&lt; 1 hectare)</option>
+                                                <option value="small" data-i18n="ksp.size.small">Small (1-2 hectares)</option>
+                                                <option value="semi-medium" data-i18n="ksp.size.semiMedium">Semi-medium (2-4 hectares)</option>
+                                                <option value="medium" data-i18n="ksp.size.medium">Medium (4-10 hectares)</option>
+                                                <option value="large" data-i18n="ksp.size.large">Large (&gt; 10 hectares)</option>
+                                            </select>
+                                        </div>
+
+                                        <!-- Water Availability -->
+                                        <div class="col-md-6">
+                                            <label for="waterAvailability" class="form-label">
+                                                <i data-lucide="droplets" class="lucide-icon"></i>
+                                                <span data-i18n="ksp.waterLabel">Water Availability *</span>
+                                            </label>
+                                            <select class="form-select" id="waterAvailability" required>
+                                                <option value="" data-i18n="ksp.waterSelect">Select Water Availability</option>
+                                                <option value="abundant" data-i18n="ksp.water.abundant">Abundant (Canal/Bore well)</option>
+                                                <option value="adequate" data-i18n="ksp.water.adequate">Adequate (Well irrigation)</option>
+                                                <option value="limited" data-i18n="ksp.water.limited">Limited (Rainfall dependent)</option>
+                                                <option value="scarce" data-i18n="ksp.water.scarce">Scarce (Drought prone)</option>
+                                            </select>
+                                        </div>
+
+                                        <!-- Experience -->
+                                        <div class="col-md-6">
+                                            <label for="experience" class="form-label">
+                                                <i data-lucide="award" class="lucide-icon"></i>
+                                                <span data-i18n="ksp.expLabel">Farming Experience *</span>
+                                            </label>
+                                            <select class="form-select" id="experience" required>
+                                                <option value="" data-i18n="ksp.expSelect">Select Experience</option>
+                                                <option value="beginner" data-i18n="ksp.exp.beginner">Beginner (0-2 years)</option>
+                                                <option value="intermediate" data-i18n="ksp.exp.intermediate">Intermediate (3-10 years)</option>
+                                                <option value="experienced" data-i18n="ksp.exp.experienced">Experienced (11-20 years)</option>
+                                                <option value="expert" data-i18n="ksp.exp.expert">Expert (20+ years)</option>
+                                            </select>
+                                        </div>
+
+                                        <!-- Current Date -->
+                                        <div class="col-md-6">
+                                            <label for="currentDate" class="form-label">
+                                                <i data-lucide="calendar" class="lucide-icon"></i>
+                                                <span data-i18n="ksp.currentDateLabel">Current Date *</span>
+                                            </label>
+                                            <input type="date" class="form-control" id="currentDate" required>
+                                        </div>
+
+                                        <!-- Planning Date -->
+                                        <div class="col-md-6">
+                                            <label for="planningDate" class="form-label">
+                                                <i data-lucide="calendar-plus" class="lucide-icon"></i>
+                                                <span data-i18n="ksp.planningDateLabel">Planning Date *</span>
+                                            </label>
+                                            <input type="date" class="form-control" id="planningDate" required>
+                                        </div>
+                                    </div>
+
+                                    <!-- Submit Button -->
+                                    <div class="text-center mt-4 pt-2">
+                                        <button type="submit" class="btn btn--primary btn--lg" id="submitBtn">
+                                            <span id="loadingSpinner" class="spinner-border spinner-border-sm me-2" style="display: none;"></span>
+                                            <i data-lucide="sparkles" class="lucide-icon"></i>
+                                            <span id="submitText" data-i18n="ksp.getRecommendations">Get Recommendations</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultSection" class="mt-4" style="display: none;">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="results-header">
+                            <h2 data-i18n="ksp.reportTitle">Agricultural Advisory Report</h2>
+                            <div class="results-actions">
+                                <button class="btn btn--primary" id="newRecommendationBtn" type="button">
+                                    <i data-lucide="plus" class="lucide-icon"></i>
+                                    <span id="newRecommendationText" data-i18n="ksp.newRecommendation">New Recommendation</span>
+                                </button>
+                                <button class="btn btn--outline" id="printBtn" type="button">
+                                    <i data-lucide="printer" class="lucide-icon"></i>
+                                    <span data-i18n="ksp.printReport">Print Report</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seasonal Analysis -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="card advisory-card h-100">
+                            <div class="card-header advisory-card-header">
+                                <h5 id="currentSeasonTitle" class="mb-0" data-i18n="ksp.currentSeason">Current Season</h5>
+                            </div>
+                            <div class="card-body">
+                                <p id="currentSeasonText" class="mb-0" data-i18n="ksp.seasonPlaceholder">Season analysis will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card advisory-card h-100">
+                            <div class="card-header advisory-card-header">
+                                <h5 id="planningSeasonTitle" class="mb-0" data-i18n="ksp.planningSeason">Planning Season</h5>
+                            </div>
+                            <div class="card-body">
+                                <p id="planningSeasonText" class="mb-0" data-i18n="ksp.planningPlaceholder">Planning season analysis will appear here</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Crop Recommendations -->
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card advisory-card">
+                            <div class="card-header advisory-card-header">
+                                <h4 id="cropRecommendationsTitle" class="mb-0" data-i18n="ksp.cropRecommendations">Crop Recommendations</h4>
+                            </div>
+                            <div class="card-body">
+                                <div id="cropRecommendations" data-i18n="ksp.recsPlaceholder">
+                                    Recommendations will appear here
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            </div>
+            <!-- ═══ /VIEW 1: Farmer Advisory ═══ -->
+
+            <!-- ═══ VIEW 2: Crop Disease & Remedy Analyzer — analyzer card only ═══ -->
+            <div class="advisory-view advisory-view--analyzer" id="disease-analyzer-view" data-advisory-view="analyzer" hidden>
+            <div class="row disease-analyzer-anchor" id="disease-analyzer">
+                <div class="col-lg-9 mx-auto">
+                    <div class="card advisory-card disease-card" id="diseaseAnalyzerCard">
+                        <div class="card-header advisory-card-header">
+                            <div class="advisory-card-header__title">
+                                <span class="feature-icon-box feature-icon-box--sm">
+                                    <i data-lucide="scan-search" class="lucide-icon"></i>
+                                </span>
+                                <h3 class="mb-0" id="diseaseCardTitle" data-i18n="ksp.analyzerTitle">Crop Disease &amp; Remedy Analyzer</h3>
+                            </div>
+                            <span class="disease-vision-badge" id="diseaseVisionBadge">
+                                <i data-lucide="camera" class="lucide-icon"></i>
+                                <span data-i18n="disease.badge">AI Vision</span>
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <!-- Drag & drop + mobile camera upload -->
+                            <input
+                                type="file"
+                                id="diseaseImageInput"
+                                accept="image/*"
+                                capture="environment"
+                                class="visually-hidden"
+                            >
+
+                            <div class="disease-dropzone" id="diseaseDropZone" role="button" tabindex="0" aria-label="Upload or capture plant photo">
+                                <div class="disease-dropzone__icon">
+                                    <i data-lucide="upload-cloud" class="lucide-icon"></i>
+                                </div>
+                                <p class="disease-dropzone__title" id="diseaseDropTitle" data-i18n="disease.dropTitle">Drag &amp; drop a leaf or plant photo here, or tap to upload</p>
+                                <p class="disease-dropzone__hint" id="diseaseDropHint" data-i18n="disease.dropHint">Supports mobile camera capture or gallery photos (JPG, PNG, WEBP — auto-compressed)</p>
+                                <button type="button" class="btn btn--secondary" id="diseaseChooseBtn">
+                                    <i data-lucide="camera" class="lucide-icon"></i>
+                                    <span id="diseaseChooseBtnText" data-i18n="disease.chooseBtn">Upload / Take Photo</span>
+                                </button>
+                            </div>
+
+                            <!-- Instant Image Preview -->
+                            <div class="disease-preview-wrap" id="diseasePreviewWrap" style="display: none;">
+                                <img id="diseasePreviewImg" class="disease-preview-img" src="" alt="Uploaded crop photo preview">
+                                <div class="disease-preview-footer">
+                                    <span class="disease-preview-meta" id="diseaseImageMeta"></span>
+                                    <button type="button" class="btn btn--outline btn--sm disease-remove-btn" id="diseaseRemoveBtn">
+                                        <i data-lucide="trash-2" class="lucide-icon"></i>
+                                        <span id="diseaseRemoveBtnText" data-i18n="disease.removeBtn">Remove Photo</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Optional Crop Name & Symptoms -->
+                            <div class="row g-3 mt-2">
+                                <div class="col-md-6">
+                                    <label for="diseaseCropName" class="form-label">
+                                        <i data-lucide="sprout" class="lucide-icon"></i>
+                                        <span id="diseaseCropLabel" data-i18n="disease.cropLabel">Crop Name (Optional)</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        id="diseaseCropName"
+                                        list="diseaseCropList"
+                                        placeholder="e.g. Wheat, Rice, Tomato, Coriander"
+                                        data-i18n-placeholder="disease.cropPlaceholder"
+                                        autocomplete="off"
+                                    >
+                                    <datalist id="diseaseCropList"></datalist>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="diseaseSymptoms" class="form-label">
+                                        <i data-lucide="file-text" class="lucide-icon"></i>
+                                        <span id="diseaseSymptomsLabel" data-i18n="disease.symptomsLabel">Observed Symptoms (Optional)</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        class="form-control"
+                                        id="diseaseSymptoms"
+                                        placeholder="e.g. Yellow spots on lower leaves, white powder, wilting"
+                                        data-i18n-placeholder="disease.symptomsPlaceholder"
+                                        autocomplete="off"
+                                    >
+                                </div>
+                            </div>
+
+                            <!-- Analyze Button -->
+                            <div class="text-center mt-4 pt-1">
+                                <button type="button" class="btn btn--primary btn--lg" id="diseaseAnalyzeBtn" disabled>
+                                    <span id="diseaseSpinner" class="spinner-border spinner-border-sm me-2" style="display: none;"></span>
+                                    <i data-lucide="sparkles" class="lucide-icon"></i>
+                                    <span id="diseaseAnalyzeText" data-i18n="disease.analyzeBtn">Analyze Crop Disease</span>
+                                </button>
+                            </div>
+
+                            <!-- Status / Error -->
+                            <div class="disease-status" id="diseaseStatus" role="status" aria-live="polite" style="display: none;"></div>
+
+                            <!-- Structured Diagnostic Report -->
+                            <div class="disease-report" id="diseaseReport" style="display: none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+            <!-- ═══ /VIEW 2: Crop Disease & Remedy Analyzer ═══ -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col footer-col--brand">
+                    <div class="footer-brand">
+                        <span class="brand-badge brand-badge--sm" aria-hidden="true">
+                            <i data-lucide="sprout" class="lucide-icon"></i>
+                        </span>
+                        <div>
+                            <p class="footer-title">AgriTech Solutions</p>
+                            <p class="footer-dev" data-i18n="footer.developedBy">Developed by Priyanshu Pathak</p>
+                        </div>
+                    </div>
+                    <p class="footer-tagline" data-i18n="footer.tagline">Empowering Indian farmers with precision crop planning, live AGMARKNET mandi rates, and hyper-local weather intelligence.</p>
+                </div>
+
+                <div class="footer-col">
+                    <h4 class="footer-heading" data-i18n="footer.quickLinks">Quick Links</h4>
+                    <ul class="footer-links-grid">
+                        <li><a href="/index.html#home" data-i18n="nav.home">Home</a></li>
+                        <li><a href="/index.html#problems" data-i18n="nav.problems">Problems</a></li>
+                        <li><a href="/index.html#weather" data-i18n="nav.weather">Weather</a></li>
+                        <li><a href="/index.html#crops" data-i18n="nav.cropCalendar">Crop Calendar</a></li>
+                        <li><a href="/index.html#donate" data-i18n="nav.donate">Donate</a></li>
+                        <li><a href="/ksp/index.html#farmer-advisory" data-i18n="nav.farmerAdvisory">Farmer Advisory</a></li>
+                        <li><a href="/mandi.html" data-i18n="nav.mandi">Live Mandi Price</a></li>
+                        <li><a href="/index.html#crop-schedule" data-i18n="nav.cropSchedule">My Crop Schedule</a></li>
+                        <li><a href="/index.html#farmer-dashboard" data-i18n="nav.dashboard">Dashboard</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4 class="footer-heading" data-i18n="footer.contact">Contact &amp; Data Sources</h4>
+                    <div class="contact-section">
+                        <p>
+                            <i data-lucide="mail" class="lucide-icon"></i>
+                            <a href="mailto:itsmepriyanshupathak@gmail.com">itsmepriyanshupathak@gmail.com</a>
+                        </p>
+                        <p>
+                            <i data-lucide="phone" class="lucide-icon"></i>
+                            <a href="tel:+916388450038">+91 63884 50038</a>
+                        </p>
+                    </div>
+                    <p class="footer-data-note">
+                        <i data-lucide="database" class="lucide-icon"></i>
+                        <span data-i18n="footer.dataNote">Live market prices via AGMARKNET (data.gov.in) &amp; weather forecasts via Open-Meteo.</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p data-i18n="footer.rights">&copy; 2026 AgriTech Solutions. All rights reserved.</p>
+                <p data-i18n="footer.developedBy">Developed by Priyanshu Pathak</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Auth0 SPA SDK & Config -->
+    <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js"></script>
+    <script src="/auth0-config.js"></script>
+    <!-- Supabase Config & Database Layer -->
+    <script src="/supabase-config.js"></script>
+    <script src="/supabase-db.js"></script>
+    <!-- Application JS -->
+    <script src="/ksp/app.js"></script>
+    <!-- Crop Disease & Remedy Analyzer -->
+    <script src="/ksp/disease-analyzer.js"></script>
+    <!-- Farmer Advisory <-> Crop Disease & Remedy Analyzer view switcher -->
+    <script src="/ksp/view-switcher.js"></script>
+    <!-- Profile avatar dropdown & logout confirmation modal -->
+    <script src="/account-menu.js"></script>
+    <!-- Responsive mobile navigation drawer -->
+    <script src="/mobile-nav.js"></script>
+    <!-- Kisan Sathi AI Chatbot -->
+    <script type="module" src="/config.js"></script>
+    <script type="module" src="/kisan-sathi.js"></script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Live Mandi Price &amp; Weather - AgriTech Solutions</title>
+    <link rel="icon" type="image/png" href="https://i.ibb.co/HpqP1y01/Whats-App-Image-2026-11-26-at-11-27-50-AM.png">
+
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap Grid & Utilities -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Deep Forest & Emerald Stylesheet -->
+    <link href="/ksp/style.css" rel="stylesheet">
+    <!-- Site-wide language picker (rendered by /i18n.js) -->
+    <link href="/language-picker.css" rel="stylesheet">
+
+    <!-- Site-wide language system: MUST load before live-market.js -->
+    <script src="/i18n.js"></script>
+    <!-- Lucide Icons CDN (deferred, initialized once on DOMContentLoaded) -->
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <!-- Supabase JS v2 SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="mandi-page">
+    <!-- Sticky Glassmorphic Header Navbar (Synced with Main Site) -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-brand">
+                    <img src="https://i.ibb.co/HpqP1y01/Whats-App-Image-2026-11-26-at-11-27-50-AM.png" alt="AgriTech Solutions Logo" class="brand-logo-img">
+                    <h1 class="brand-title">AgriTech Solutions</h1>
+                </div>
+                <nav class="header-nav" id="primary-nav" aria-label="Primary Navigation">
+                    <ul class="nav-list">
+                        <li><a href="/index.html#home" class="nav-link" data-i18n="nav.home">Home</a></li>
+                        <li><a href="/index.html#problems" class="nav-link" data-i18n="nav.problems">Problems</a></li>
+                        <li><a href="/index.html#weather" class="nav-link" data-i18n="nav.weather">Weather</a></li>
+                        <li><a href="/index.html#crops" class="nav-link" data-i18n="nav.cropCalendar">Crop Calendar</a></li>
+                        <li><a href="/index.html#donate" class="nav-link" data-i18n="nav.donate">Donate</a></li>
+                        <li><a href="/ksp/index.html#farmer-advisory" class="nav-link" data-i18n="nav.farmerAdvisory">Farmer Advisory</a></li>
+                        <li>
+                            <a href="/mandi.html" class="nav-link nav-link--live active" aria-current="page">
+                                <span data-i18n="nav.mandi">Live Mandi Price</span>
+                                <span class="nav-live-dot" aria-hidden="true"></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/index.html#crop-schedule" class="nav-link">
+                                <i data-lucide="calendar-check" class="lucide-icon"></i>
+                                <span data-i18n="nav.cropSchedule">My Crop Schedule</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/ksp/index.html#disease-analyzer" class="nav-link nav-link--analyzer" id="nav-disease-analyzer">
+                                <i data-lucide="camera" class="lucide-icon"></i>
+                                <span data-i18n="nav.analyzer">Crop Disease &amp; Remedy Analyzer</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <!-- Auth0 / Guest user area -->
+                    <div class="lang-picker-slot" data-lang-mount></div>
+                    <div id="auth-nav-area" class="auth-nav-area">
+                        <div id="auth-buttons" style="display:none;">
+                            <a href="/index.html" class="btn btn--secondary" id="btn-login" data-i18n="auth.login">Login</a>
+                            <a href="/index.html" class="btn btn--primary" id="btn-signup" data-i18n="auth.signup">Sign Up</a>
+                        </div>
+                        <div id="guest-nav-area" class="guest-nav-area" style="display:none;">
+                            <span class="guest-chip">
+                                <i data-lucide="compass" class="lucide-icon"></i>
+                                <span data-i18n="auth.guest">Guest</span>
+                            </span>
+                            <a href="/index.html" class="btn btn--secondary" id="btn-guest-auth" data-i18n="auth.loginSignup">Login / Sign Up</a>
+                        </div>
+                        <div id="user-profile-nav" class="profile-menu-wrapper" style="display:none;">
+                            <button
+                                type="button"
+                                id="profile-avatar-btn"
+                                class="header-avatar-link profile-avatar-btn"
+                                title="Account Menu"
+                                data-i18n-title="nav.accountMenu"
+                                aria-label="Open account menu"
+                                data-i18n-aria-label="nav.accountMenu"
+                                aria-haspopup="true"
+                                aria-expanded="false"
+                                aria-controls="profile-dropdown-card"
+                            >
+                                <img id="user-avatar" class="user-avatar" src="" alt="Farmer Profile">
+                            </button>
+                            <div id="profile-dropdown-card" class="profile-dropdown-card" role="menu" aria-label="Account actions">
+                                <a href="/index.html#farmer-dashboard" id="profile-menu-dashboard" class="profile-dropdown-item" role="menuitem">
+                                    <i data-lucide="layout-dashboard" class="lucide-icon"></i>
+                                    <span data-i18n="nav.dashboard">Dashboard</span>
+                                </a>
+                                <button type="button" id="profile-menu-logout" class="profile-dropdown-item profile-dropdown-item--danger" role="menuitem">
+                                    <i data-lucide="log-out" class="lucide-icon"></i>
+                                    <span data-i18n="nav.logout">Logout</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- Mobile/tablet menu toggle (hidden on desktop >= 901px) -->
+                <button
+                    class="nav-toggle"
+                    id="nav-toggle"
+                    type="button"
+                    aria-label="Open navigation menu"
+                    data-i18n-aria-label="nav.openMenu"
+                    aria-expanded="false"
+                    aria-controls="primary-nav"
+                >
+                    <span class="nav-toggle__bar"></span>
+                    <span class="nav-toggle__bar"></span>
+                    <span class="nav-toggle__bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- KISAN SATHI AI CHATBOT WIDGET -->
+    <div id="kisanSathiContainer" class="kisan-sathi-widget">
+        <button id="kisanSathiToggle" class="kisan-sathi-toggle" title="Chat with Kisan Sathi AI" data-i18n-title="ks.toggleTitle" aria-label="Chat with Kisan Sathi AI" data-i18n-aria-label="ks.toggleTitle">
+            <i data-lucide="message-square" class="kisan-sathi-icon"></i>
+            <span class="kisan-sathi-badge" id="kisanSathiBadge">1</span>
+        </button>
+
+        <div id="kisanSathiWindow" class="kisan-sathi-window hidden">
+            <div class="kisan-sathi-header">
+                <div class="kisan-sathi-header-icon">
+                    <i data-lucide="wheat" class="lucide-icon"></i>
+                </div>
+                <div class="kisan-sathi-header-content">
+                    <h3 class="kisan-sathi-title" data-i18n="ks.title">Kisan Sathi</h3>
+                    <p class="kisan-sathi-subtitle" data-i18n="ks.subtitle">AI Farming Assistant</p>
+                </div>
+                <button id="kisanSathiClose" class="kisan-sathi-close-btn" aria-label="Close chat" data-i18n-aria-label="ks.closeChat">
+                    <i data-lucide="x" class="lucide-icon"></i>
+                </button>
+            </div>
+
+            <div class="kisan-sathi-messages" id="kisanSathiMessages">
+                <div class="kisan-sathi-message bot-message" id="kisanSathiWelcomeMsg">
+                    <div class="message-content">
+                        <p>नमस्ते, मैं Kisan Sathi हूँ, आपका AI कृषि सहायक। आप मुझसे फसलों, मौसम, मंडी भाव, सिंचाई, कीट नियंत्रण, या किसी भी कृषि समस्या के बारे में पूछ सकते हैं।</p>
+                        <p><small style="color: var(--text-secondary);">Hello, I'm Kisan Sathi, your AI farming assistant. Ask me about crops, mandi rates, weather, irrigation, or pest control.</small></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kisan-sathi-input-area">
+                <div class="kisan-sathi-suggestions" id="kisanSathiSuggestions">
+                    <button class="suggestion-btn" data-question="How can I get the best price for my harvest in the mandi?">
+                        <i data-lucide="trending-up" class="lucide-icon"></i>
+                        <span data-i18n="ks.sugSelling">Selling Tips</span>
+                    </button>
+                    <button class="suggestion-btn" data-question="When should I store vs sell my crop based on moisture and weather?">
+                        <i data-lucide="cloud-rain" class="lucide-icon"></i>
+                        <span data-i18n="ks.sugStorage">Storage &amp; Weather</span>
+                    </button>
+                    <button class="suggestion-btn" data-question="What are the best crops to grow in this season?">
+                        <i data-lucide="sprout" class="lucide-icon"></i>
+                        <span data-i18n="ks.sugSeasonal">Seasonal Crops</span>
+                    </button>
+                </div>
+
+                <form id="kisanSathiForm" class="kisan-sathi-form">
+                    <div class="input-wrapper">
+                        <input
+                            type="text"
+                            id="kisanSathiInput"
+                            class="kisan-sathi-input"
+                            placeholder="Ask me anything about farming..."
+                            data-i18n-placeholder="ks.inputPlaceholder"
+                            autocomplete="off"
+                        >
+                        <button type="submit" class="kisan-sathi-send-btn" id="kisanSathiSendBtn" aria-label="Send message" data-i18n-aria-label="ks.sendMessage">
+                            <i data-lucide="send" class="lucide-icon"></i>
+                        </button>
+                    </div>
+                    <p class="kisan-sathi-disclaimer">
+                        <small>
+                            <span data-i18n="ks.disclaimer">Need specialist support? We respond within 24 business hours:</span>
+                            <a href="/index.html#query-section" class="kisan-query-link" data-i18n="ks.submitQueryLink">Submit Your Query</a>
+                        </small>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- END KISAN SATHI AI CHATBOT WIDGET -->
+
+    <!-- Main Content -->
+    <main class="advisory-main">
+        <div class="container">
+            <!-- Page Hero Header + Language Selector -->
+            <div class="advisory-hero">
+                <span class="hero-pill">
+                    <i data-lucide="radio" class="lucide-icon"></i>
+                    <span data-i18n="mandi.pill">AGMARKNET Live Rates &amp; Weather</span>
+                </span>
+                <h2 class="advisory-page-title" data-i18n="mandi.title">Live Mandi Prices &amp; Weather</h2>
+                <p class="advisory-page-subtitle" data-i18n="mandi.subtitle">Check real-time AGMARKNET mandi rates across Indian states, local weather conditions, and AI-powered selling insights.</p>
+                <!-- Language is chosen from the navbar picker (see /i18n.js). -->
+            </div>
+
+            <div class="row">
+                <div class="col-lg-10 mx-auto">
+                    <div class="card advisory-card live-market-card" id="liveMarketCard">
+                        <div class="card-header advisory-card-header">
+                            <div class="advisory-card-header__title">
+                                <span class="feature-icon-box feature-icon-box--sm">
+                                    <i data-lucide="trending-up" class="lucide-icon"></i>
+                                </span>
+                                <h3 class="mb-0" data-i18n="mandi.title">Live Mandi Prices &amp; Weather</h3>
+                            </div>
+                            <span class="live-market-badge" id="liveMarketBadge" style="display:none;">
+                                <i data-lucide="radio" class="lucide-icon"></i>
+                                <span data-i18n="mandi.liveBadge">Live</span>
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <!-- Commodity / Crop -->
+                                <div class="col-md-6">
+                                    <label for="commoditySearch" class="form-label">
+                                        <i data-lucide="search" class="lucide-icon"></i>
+                                        <span data-i18n="mandi.searchLabel">Search Crop / Commodity *</span>
+                                    </label>
+                                    <input type="text" class="form-control" id="commoditySearch"
+                                           list="commodityList"
+                                           placeholder="Type to search a crop, e.g. Wheat, Coriander, Onion"
+                                           data-i18n-placeholder="mandi.searchPlaceholder"
+                                           autocomplete="off">
+                                    <datalist id="commodityList"></datalist>
+
+                                    <label for="advCommodity" class="form-label live-market-sublabel">
+                                        <span data-i18n="mandi.categorizedLabel">Categorized Commodities (AGMARKNET)</span>
+                                    </label>
+                                    <select class="form-select" id="advCommodity">
+                                        <option value="" data-i18n="mandi.selectCommodity">Select Commodity</option>
+                                    </select>
+                                </div>
+
+                                <!-- State, District & Market -->
+                                <div class="col-md-6">
+                                    <label for="advState" class="form-label">
+                                        <i data-lucide="map" class="lucide-icon"></i>
+                                        <span data-i18n="mandi.stateLabel">State / UT *</span>
+                                    </label>
+                                    <select class="form-select" id="advState">
+                                        <option value="" data-i18n="mandi.selectState">Select State</option>
+                                        <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                        <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                                        <option value="Assam">Assam</option>
+                                        <option value="Bihar">Bihar</option>
+                                        <option value="Chandigarh">Chandigarh</option>
+                                        <option value="Chhattisgarh">Chhattisgarh</option>
+                                        <option value="Delhi">Delhi</option>
+                                        <option value="Goa">Goa</option>
+                                        <option value="Gujarat">Gujarat</option>
+                                        <option value="Haryana">Haryana</option>
+                                        <option value="Himachal Pradesh">Himachal Pradesh</option>
+                                        <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                                        <option value="Jharkhand">Jharkhand</option>
+                                        <option value="Karnataka">Karnataka</option>
+                                        <option value="Kerala">Kerala</option>
+                                        <option value="Ladakh">Ladakh</option>
+                                        <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                        <option value="Maharashtra">Maharashtra</option>
+                                        <option value="Manipur">Manipur</option>
+                                        <option value="Meghalaya">Meghalaya</option>
+                                        <option value="Mizoram">Mizoram</option>
+                                        <option value="Nagaland">Nagaland</option>
+                                        <option value="Odisha">Odisha</option>
+                                        <option value="Puducherry">Puducherry</option>
+                                        <option value="Punjab">Punjab</option>
+                                        <option value="Rajasthan">Rajasthan</option>
+                                        <option value="Sikkim">Sikkim</option>
+                                        <option value="Tamil Nadu">Tamil Nadu</option>
+                                        <option value="Telangana">Telangana</option>
+                                        <option value="Tripura">Tripura</option>
+                                        <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                        <option value="Uttarakhand">Uttarakhand</option>
+                                        <option value="West Bengal">West Bengal</option>
+                                    </select>
+
+                                    <div class="row g-2 mt-1">
+                                        <div class="col-sm-6">
+                                            <label for="advDistrict" class="form-label live-market-sublabel">
+                                                <span><span data-i18n="mandi.district">District</span> <span class="live-market-optional" data-i18n="common.optional">(Optional)</span></span>
+                                            </label>
+                                            <input type="text" class="form-control" id="advDistrict"
+                                                   placeholder="e.g. Lucknow, Karnal"
+                                                   data-i18n-placeholder="mandi.districtPlaceholder"
+                                                   autocomplete="off">
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <label for="advMarket" class="form-label live-market-sublabel">
+                                                <span><span data-i18n="mandi.market">Market</span> <span class="live-market-optional" data-i18n="common.optional">(Optional)</span></span>
+                                            </label>
+                                            <input type="text" class="form-control" id="advMarket"
+                                                   placeholder="e.g. Azadpur, Khanna"
+                                                   data-i18n-placeholder="mandi.marketPlaceholder"
+                                                   autocomplete="off">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="live-market-status" id="liveMarketStatus" role="status" aria-live="polite" data-i18n="mandi.needSelection">
+                                Choose a commodity and state to load live AGMARKNET prices.
+                            </div>
+
+                            <div class="live-mandi" id="liveMandi" style="display:none;"></div>
+                            <div class="live-weather" id="liveWeather" style="display:none;"></div>
+                            <div class="live-advisory" id="liveAdvisory" style="display:none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col footer-col--brand">
+                    <div class="footer-brand">
+                        <span class="brand-badge brand-badge--sm" aria-hidden="true">
+                            <i data-lucide="sprout" class="lucide-icon"></i>
+                        </span>
+                        <div>
+                            <p class="footer-title">AgriTech Solutions</p>
+                            <p class="footer-dev" data-i18n="footer.developedBy">Developed by Priyanshu Pathak</p>
+                        </div>
+                    </div>
+                    <p class="footer-tagline" data-i18n="footer.tagline">Empowering Indian farmers with precision crop planning, live AGMARKNET mandi rates, and hyper-local weather intelligence.</p>
+                </div>
+
+                <div class="footer-col">
+                    <h4 class="footer-heading" data-i18n="footer.quickLinks">Quick Links</h4>
+                    <ul class="footer-links-grid">
+                        <li><a href="/index.html#home" data-i18n="nav.home">Home</a></li>
+                        <li><a href="/index.html#problems" data-i18n="nav.problems">Problems</a></li>
+                        <li><a href="/index.html#weather" data-i18n="nav.weather">Weather</a></li>
+                        <li><a href="/index.html#crops" data-i18n="nav.cropCalendar">Crop Calendar</a></li>
+                        <li><a href="/index.html#donate" data-i18n="nav.donate">Donate</a></li>
+                        <li><a href="/ksp/index.html#farmer-advisory" data-i18n="nav.farmerAdvisory">Farmer Advisory</a></li>
+                        <li><a href="/mandi.html" data-i18n="nav.mandi">Live Mandi Price</a></li>
+                        <li><a href="/index.html#crop-schedule" data-i18n="nav.cropSchedule">My Crop Schedule</a></li>
+                        <li><a href="/index.html#farmer-dashboard" data-i18n="nav.dashboard">Dashboard</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4 class="footer-heading" data-i18n="footer.contact">Contact &amp; Data Sources</h4>
+                    <div class="contact-section">
+                        <p>
+                            <i data-lucide="mail" class="lucide-icon"></i>
+                            <a href="mailto:itsmepriyanshupathak@gmail.com">itsmepriyanshupathak@gmail.com</a>
+                        </p>
+                        <p>
+                            <i data-lucide="phone" class="lucide-icon"></i>
+                            <a href="tel:+916388450038">+91 63884 50038</a>
+                        </p>
+                    </div>
+                    <p class="footer-data-note">
+                        <i data-lucide="database" class="lucide-icon"></i>
+                        <span data-i18n="footer.dataNote">Live market prices via AGMARKNET (data.gov.in) &amp; weather forecasts via Open-Meteo.</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p data-i18n="footer.rights">&copy; 2026 AgriTech Solutions. All rights reserved.</p>
+                <p data-i18n="footer.developedBy">Developed by Priyanshu Pathak</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Auth0 SPA SDK & Config -->
+    <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js"></script>
+    <script src="/auth0-config.js"></script>
+    <!-- Supabase Config & Database Layer -->
+    <script src="/supabase-config.js"></script>
+    <script src="/supabase-db.js"></script>
+    <!-- Live AGMARKNET mandi prices, Open-Meteo weather, AI advisory -->
+    <script src="/ksp/live-market.js"></script>
+    <!-- Responsive mobile navigation drawer -->
+    <script src="/mobile-nav.js"></script>
+    <!-- Profile avatar dropdown & logout confirmation modal -->
+    <script src="/account-menu.js"></script>
+    <!-- Kisan Sathi AI Chatbot -->
+    <script type="module" src="/kisan-sathi.js"></script>
+
+    <!-- Navbar Auth / Guest Sync & Language Toggle (no MutationObserver) -->
+    <script>
+      (function () {
+        'use strict';
+
+        function getDefaultAvatar() {
+          if (window.DEFAULT_FARMER_AVATAR) return window.DEFAULT_FARMER_AVATAR;
+          if (window.FarmerDB && window.FarmerDB.DEFAULT_AVATAR) return window.FarmerDB.DEFAULT_AVATAR;
+          return "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='64' fill='%23e6f4ea'/%3E%3Ccircle cx='64' cy='46' r='22' fill='%232d7a3a'/%3E%3Cpath d='M24 114c0-22.1 17.9-38 40-38s40 15.9 40 38' fill='%232d7a3a'/%3E%3C/svg%3E";
+        }
+
+        function setNavbarAuth(isLoggedIn, profile) {
+          var authButtons = document.getElementById('auth-buttons');
+          var guestNav = document.getElementById('guest-nav-area');
+          var profileNav = document.getElementById('user-profile-nav');
+          var avatar = document.getElementById('user-avatar');
+
+          var isGuest = false;
+          try {
+            isGuest = !isLoggedIn && localStorage.getItem('agritech_guest_mode') === 'true';
+          } catch (e) { /* ignore */ }
+
+          if (authButtons) authButtons.style.display = (isLoggedIn || isGuest) ? 'none' : 'flex';
+          if (guestNav) guestNav.style.display = isGuest ? 'flex' : 'none';
+          if (profileNav) profileNav.style.display = isLoggedIn ? 'flex' : 'none';
+
+          if (isLoggedIn && avatar) {
+            var fallback = getDefaultAvatar();
+            avatar.src = (profile && profile.avatar_url) ? profile.avatar_url : fallback;
+            avatar.alt = (profile && profile.full_name) ? profile.full_name : 'Farmer Profile';
+            avatar.onerror = function () {
+              avatar.onerror = null;
+              avatar.src = fallback;
+            };
+          }
+        }
+
+        async function initMandiAuthSync() {
+          var cachedProfile = null;
+          try {
+            var raw = localStorage.getItem('currentFarmerProfile');
+            if (raw) cachedProfile = JSON.parse(raw);
+          } catch (e) { /* ignore */ }
+
+          var isSessionLoggedIn = sessionStorage.getItem('isLoggedIn') === 'true';
+          if (cachedProfile) {
+            setNavbarAuth(true, cachedProfile);
+          } else if (isSessionLoggedIn) {
+            setNavbarAuth(true, null);
+          } else {
+            setNavbarAuth(false, null);
+          }
+
+          var auth0Client = null;
+          if (window.auth0 && window.AUTH0_CONFIG && window.AUTH0_CONFIG.domain && window.AUTH0_CONFIG.clientId) {
+            try {
+              auth0Client = await window.auth0.createAuth0Client({
+                domain: window.AUTH0_CONFIG.domain,
+                clientId: window.AUTH0_CONFIG.clientId,
+                authorizationParams: { redirect_uri: window.location.origin },
+                cacheLocation: 'localstorage'
+              });
+
+              var isAuthenticated = await auth0Client.isAuthenticated();
+              if (isAuthenticated) {
+                var user = await auth0Client.getUser();
+                setNavbarAuth(true, cachedProfile);
+                if (user && user.sub && window.FarmerDB && typeof window.FarmerDB.getFarmerProfile === 'function') {
+                  window.FarmerDB.init();
+                  var freshProfile = await window.FarmerDB.getFarmerProfile(user.sub);
+                  if (freshProfile) {
+                    window.currentFarmerProfile = freshProfile;
+                    setNavbarAuth(true, freshProfile);
+                    if (window.AgriLiveMarket && typeof window.AgriLiveMarket.refreshFromProfile === 'function') {
+                      window.AgriLiveMarket.refreshFromProfile();
+                    }
+                  }
+                }
+              } else {
+                setNavbarAuth(false, null);
+              }
+            } catch (err) {
+              console.warn('Auth0 check on mandi page skipped:', err);
+            }
+          }
+
+          function performMandiLogout() {
+            try { localStorage.removeItem('currentFarmerProfile'); } catch (e) { /* ignore */ }
+            sessionStorage.removeItem('isLoggedIn');
+            sessionStorage.removeItem('isLockedIn');
+            sessionStorage.removeItem('currentUser');
+            if (auth0Client) {
+              auth0Client.logout({ logoutParams: { returnTo: window.location.origin } });
+            } else {
+              window.location.href = '/index.html';
+            }
+          }
+
+          if (window.AgriAccountMenu && typeof window.AgriAccountMenu.registerLogout === 'function') {
+            window.AgriAccountMenu.registerLogout(performMandiLogout);
+          }
+
+          var logoutBtn = document.getElementById('btn-logout');
+          if (logoutBtn) {
+            logoutBtn.addEventListener('click', performMandiLogout);
+          }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+          initMandiAuthSync();
+        });
+      })();
+    </script>
+</body>
+</html>

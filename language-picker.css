@@ -1,0 +1,195 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   language-picker.css — the site-wide language selector rendered by /i18n.js
+
+   Loaded *after* each page's main stylesheet on index.html, ksp/index.html and
+   mandi.html so these rules win without editing the large legacy sheets.
+
+   Two jobs:
+     1. the compact globe pill itself (navbar + mobile drawer)
+     2. keeping the desktop header on ONE row with no right-edge clipping now
+        that an eighth nav item plus the picker share the row with the avatar
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── the pill ─────────────────────────────────────────────────────────────── */
+
+.lang-picker-slot {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.lang-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.lang-picker__icon {
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--text-secondary, #94A3B8);
+  opacity: 0.95;
+}
+
+.lang-picker__select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  height: 34px;
+  max-width: 138px;
+  padding: 0 24px 0 28px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.35));
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary, #F8FAFC);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  /* chevron: appearance is reset above, so draw the arrow ourselves */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+}
+
+.lang-picker__select:hover {
+  border-color: var(--emerald, #22C55E);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.lang-picker__select:focus-visible,
+.lang-picker__select:focus {
+  outline: 2px solid var(--emerald, #22C55E);
+  outline-offset: 2px;
+}
+
+/* The native drop-down list is drawn by the OS palette, not the page, so give
+   the options explicit colours or they inherit light-on-light in dark mode. */
+.lang-picker__select option {
+  color: #0F172A;
+  background-color: #FFFFFF;
+  font-size: 14px;
+}
+
+/* ── one unbroken desktop row, no right-edge clipping ─────────────────────── */
+
+@media (min-width: 901px) {
+  .header .container {
+    max-width: min(1580px, 100%);
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .header-content {
+    flex-wrap: nowrap;
+  }
+
+  .header-nav {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .header-nav .nav-list {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .header-nav .nav-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .header-nav .nav-link {
+    white-space: nowrap;
+  }
+
+  .auth-nav-area {
+    flex-shrink: 0;
+  }
+}
+
+/* 901–1440px is where nine nav items (especially in Indic scripts) + picker +
+   avatar run tight on room, so keep type and padding compact so nothing clips. */
+@media (min-width: 901px) and (max-width: 1440px) {
+  .header-nav .nav-list {
+    gap: 0;
+  }
+
+  .header-nav .nav-link {
+    padding: 5px 5px;
+    font-size: 11px;
+    gap: 3px;
+  }
+
+  .header-nav .nav-link .lucide-icon {
+    width: 12.5px;
+    height: 12.5px;
+  }
+
+  .lang-picker__select {
+    height: 30px;
+    max-width: 108px;
+    padding: 0 20px 0 24px;
+    font-size: 11px;
+    background-position: right 7px center;
+  }
+
+  .lang-picker__icon {
+    left: 8px;
+    width: 12px;
+    height: 12px;
+  }
+}
+
+[dir="rtl"] .lang-picker__icon {
+  left: auto;
+  right: 9px;
+}
+
+[dir="rtl"] .lang-picker__select {
+  padding: 0 28px 0 24px;
+  background-position: left 9px center;
+}
+
+/* ── mobile / tablet drawer ───────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  /* The drawer is the same #primary-nav element, so the picker is already in
+     the mobile menu; it just needs to read as a full-width row. */
+  .lang-picker-slot {
+    width: 100%;
+    margin: 4px 0 8px;
+    order: -1;              /* above the nav links, like a real language row */
+  }
+
+  .lang-picker {
+    width: 100%;
+  }
+
+  .lang-picker__select {
+    width: 100%;
+    max-width: none;
+    height: 40px;
+    font-size: 14px;
+    padding: 0 30px 0 34px;
+    background-position: right 12px center;
+  }
+
+  .lang-picker__icon {
+    left: 12px;
+    width: 16px;
+    height: 16px;
+  }
+}

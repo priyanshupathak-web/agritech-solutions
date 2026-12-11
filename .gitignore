@@ -1,0 +1,33 @@
+# Secrets & environment files — never commit these
+.env
+.env.*
+!.env.example
+*.local.js
+config.local.js
+*.secret
+*.key
+*.pem
+secrets.*
+
+# Logs & generated local reports
+*.log
+logs/
+_keys.txt
+_assemble_report.txt
+
+# Vercel
+.vercel
+
+# Python (local dev server)
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Node (if a build step is added later)
+node_modules/
+
+# OS / editor cruft
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
